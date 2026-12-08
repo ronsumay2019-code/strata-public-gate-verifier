@@ -29,6 +29,7 @@ except (InvalidSignature, ValueError):
     sys.exit(2)
 print(f"VALID — {receipt['ids']['run_id']}")
 print(f"Verdict: {receipt.get('policy', {}).get('u11_auditor_verdict', '(no policy in this test receipt)')}")
-print(f"Gate: {receipt['policy']['gate_status']} | Shelf: {receipt['policy']['shelf']}")
+_p = receipt.get('policy', {})
+print(f"Gate: {_p.get('gate_status', '(no policy)')} | Shelf: {_p.get('shelf', '(no policy)')}")
 print(f"Trust scope: {receipt['trust_scope']}")
 print(f"Flight seq: {receipt['integrity']['flight_seq']} | Payload: {receipt['integrity']['payload_sha256'][:16]}...")
