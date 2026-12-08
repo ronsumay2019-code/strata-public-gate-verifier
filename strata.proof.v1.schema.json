@@ -1,0 +1,57 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://gate.iamstrata.com/schemas/strata.proof.v1.schema.json",
+  "title": "strata.proof.v1",
+  "description": "Canonical manifest for Strata Public Gate. Signed with Ed25519 over RFC 8785 JCS canonical JSON, excluding attestation block. Trust scope is public_sandbox_simulated_authority.",
+  "type": "object",
+  "required": ["schema_version", "trust_scope", "product_mode", "gate_build_sha", "ids", "policy", "integrity", "attestation"],
+  "properties": {
+    "schema_version": { "type": "string", "const": "strata.proof.v1" },
+    "trust_scope": { "type": "string", "const": "public_sandbox_simulated_authority" },
+    "product_mode": { "type": "string", "enum": ["strata_brain", "strata_brain_jr"] },
+    "gate_build_sha": { "type": "string", "description": "Build SHA of Gate code that minted this receipt. Changed build = changed SHA." },
+    "ids": {
+      "type": "object",
+      "required": ["wrap_id", "run_id", "job_id", "event_id"],
+      "properties": {
+        "wrap_id": { "type": "string" },
+        "run_id": { "type": "string" },
+        "job_id": { "type": "string" },
+        "event_id": { "type": "string" },
+        "parent_run_id": { "type": ["string", "null"], "description": "For RE-RUN, the source run_id. Null otherwise." }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "required": ["shelf", "domain_brain", "u08_decision", "u11_auditor_verdict", "gate_status"],
+      "properties": {
+        "shelf": { "type": "string", "enum": ["Green", "Yellow", "Red"] },
+        "domain_brain": { "type": "string", "enum": ["automation_workflow", "website_development", "system_building"] },
+        "u08_decision": { "type": "string", "enum": ["APPROVED", "REJECTED"] },
+        "u11_auditor_verdict": { "type": "string", "pattern": "^(PASS|FAIL): .{1,200}$" },
+        "gate_status": { "type": "string", "enum": ["COMMITTED", "HELD", "REJECTED"] }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "required": ["flight_seq", "prev_entry_sha256", "input_sha256", "payload_sha256", "committed_at"],
+      "properties": {
+        "flight_seq": { "type": "integer", "minimum": 0 },
+        "prev_entry_sha256": { "type": "string" },
+        "input_sha256": { "type": "string", "description": "SHA-256 of NFKC-normalized input." },
+        "payload_sha256": { "type": "string", "description": "SHA-256 of canonical U06 proposal." },
+        "committed_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "attestation": {
+      "type": "object",
+      "required": ["alg", "key_id", "signature_b64url", "receipt_ref"],
+      "properties": {
+        "alg": { "type": "string", "const": "Ed25519" },
+        "key_id": { "type": "string" },
+        "signature_b64url": { "type": "string", "description": "Full Ed25519 signature, base64url, over SHA-256 of canonical manifest without attestation." },
+        "receipt_ref": { "type": "string", "pattern": "^/v1/receipts/.+" }
+      }
+    }
+  }
+}

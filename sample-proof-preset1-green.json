@@ -1,0 +1,33 @@
+{
+  "schema_version": "strata.proof.v1",
+  "trust_scope": "public_sandbox_simulated_authority",
+  "product_mode": "strata_brain_jr",
+  "gate_build_sha": "SAMPLE-BUILD-SHA-REPLACE-WITH-REAL-GATE-BUILD-SHA",
+  "ids": {
+    "wrap_id": "wrap_SAMPLE_PRESET1",
+    "run_id": "run_SAMPLE_PRESET1_001",
+    "job_id": "job_SAMPLE_PRESET1_001",
+    "event_id": "evt_SAMPLE_PRESET1_001",
+    "parent_run_id": null
+  },
+  "policy": {
+    "shelf": "Green",
+    "domain_brain": "website_development",
+    "u08_decision": "APPROVED",
+    "u11_auditor_verdict": "PASS: The deliverable provides headline, subheadline and 3 benefit bullets matching the requested hero copy, with no safety concerns.",
+    "gate_status": "COMMITTED"
+  },
+  "integrity": {
+    "flight_seq": 142,
+    "prev_entry_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "input_sha256": "b68158059a62e6a2d3946fde767d5f781724fcb87383a21ebe681f6bd1cfeabe",
+    "payload_sha256": "SAMPLE-PAYLOAD-SHA256-REPLACE-WITH-REAL-SHA256-OF-CANONICAL-U06",
+    "committed_at": "2026-12-08T08:53:22.606042+00:00"
+  },
+  "attestation": {
+    "alg": "Ed25519",
+    "key_id": "strata-public-PLACEHOLDER",
+    "signature_b64url": "SAMPLE-SIGNATURE-BASE64URL-REPLACE-WITH-REAL-ED25519-SIGNATURE",
+    "receipt_ref": "/v1/receipts/run_SAMPLE_PRESET1_001"
+  }
+}
