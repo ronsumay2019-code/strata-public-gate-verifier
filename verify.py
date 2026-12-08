@@ -14,7 +14,7 @@ if len(sys.argv) != 3:
     print("Usage: python verify.py <receipt.json> <public_key_b64url>")
     sys.exit(1)
 
-with open(sys.argv[1], encoding="utf-8") as f:
+with open(sys.argv[1], encoding="utf-8-sig") as f:
     receipt = json.load(f)
 pub = Ed25519PublicKey.from_public_bytes(b64url(sys.argv[2]))
 att = receipt.pop("attestation")
@@ -28,7 +28,7 @@ except (InvalidSignature, ValueError):
     print("INVALID — signature failed or receipt tampered. Do not trust this receipt.")
     sys.exit(2)
 print(f"VALID — {receipt['ids']['run_id']}")
-print(f"Verdict: {receipt['policy']['u11_auditor_verdict']}")
+print(f"Verdict: {receipt.get('policy', {}).get('u11_auditor_verdict', '(no policy in this test receipt)')}")
 print(f"Gate: {receipt['policy']['gate_status']} | Shelf: {receipt['policy']['shelf']}")
 print(f"Trust scope: {receipt['trust_scope']}")
 print(f"Flight seq: {receipt['integrity']['flight_seq']} | Payload: {receipt['integrity']['payload_sha256'][:16]}...")
