@@ -1,6 +1,6 @@
 {
-  "key_id": "strata-public-PLACEHOLDER-REPLACE-WITH-REAL-KEY-ID",
+  "key_id": "strata-public-2026-12-08-oRmRlMjk",
   "alg": "Ed25519",
-  "public_key_b64url": "REPLACE_WITH_REAL_32_BYTE_ED25519_PUBLIC_KEY_BASE64URL",
-  "note": "Public key only. Never put private key here. Replace placeholder before going live."
+  "public_key_b64url": "oRmRlMjkBH8wSUi2F28OetwEjm8n2DUuPkZCQHG5xzM",
+  "note": "Public key only. Never put private key here."
 }
