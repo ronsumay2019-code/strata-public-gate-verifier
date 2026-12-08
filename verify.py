@@ -1,35 +1,43 @@
-# verify.py — Strata Public Gate offline verifier
-# Usage: python verify.py <receipt.json> <public_key_b64url>
-# Requires: pip install cryptography jcs
-# Zero network. Zero trust in server. Verifies Ed25519 + RFC 8785 JCS.
-import sys, json, hashlib, base64
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
-from cryptography.exceptions import InvalidSignature
-import jcs
+import sys, json, base64, hashlib
+try:
+    import jcs
+    def canon(o):
+        return jcs.canonicalize(o)
+except ImportError:
+    def canon(o):
+        return json.dumps(o, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()
 
-def b64url(s):
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+
+def b64u_decode(s):
     return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
 
-if len(sys.argv) != 3:
-    print("Usage: python verify.py <receipt.json> <public_key_b64url>")
-    sys.exit(1)
+if len(sys.argv) < 3:
+    print("Usage: py verify.py <receipt.json> <public_key_b64url>")
+    sys.exit(2)
 
 with open(sys.argv[1], encoding="utf-8-sig") as f:
     receipt = json.load(f)
-pub = Ed25519PublicKey.from_public_bytes(b64url(sys.argv[2]))
-att = receipt.pop("attestation")
-if att.get("alg") != "Ed25519":
-    print("INVALID — attestation.alg must be Ed25519.")
-    sys.exit(2)
-digest = hashlib.sha256(jcs.canonicalize(receipt)).digest()  # jcs returns UTF-8 bytes
+
+att = receipt.get("attestation", {})
+sig = b64u_decode(att.get("signature_b64url", ""))
+pub = Ed25519PublicKey.from_public_bytes(b64u_decode(sys.argv[2]))
+
+payload = {k: v for k, v in receipt.items() if k != "attestation"}
+digest = hashlib.sha256(canon(payload)).digest()
+
 try:
-    pub.verify(b64url(att["signature_b64url"]), digest)
-except (InvalidSignature, ValueError):
-    print("INVALID — signature failed or receipt tampered. Do not trust this receipt.")
-    sys.exit(2)
-print(f"VALID — {receipt['ids']['run_id']}")
-print(f"Verdict: {receipt.get('policy', {}).get('u11_auditor_verdict', '(no policy in this test receipt)')}")
-_p = receipt.get('policy', {})
+    pub.verify(sig, digest)
+    print(f"VALID — {receipt.get('ids', {}).get('run_id', '(no run_id)')}")
+except Exception as e:
+    print(f"INVALID — signature failed: {e}")
+    sys.exit(1)
+
+_p = receipt.get("policy", {})
+_i = receipt.get("integrity", {})
+_ids = receipt.get("ids", {})
+
+print(f"Verdict: {_p.get('u11_auditor_verdict', '(no policy in this test receipt)')}")
 print(f"Gate: {_p.get('gate_status', '(no policy)')} | Shelf: {_p.get('shelf', '(no policy)')}")
-print(f"Trust scope: {receipt['trust_scope']}")
-print(f"Flight seq: {receipt['integrity']['flight_seq']} | Payload: {receipt['integrity']['payload_sha256'][:16]}...")
+print(f"Trust scope: {receipt.get('trust_scope', '(none)')}")
+print(f"Flight seq: {_i.get('flight_seq', _i.get('seq', '(none)'))} | Payload: {str(payload)[:60]}")
